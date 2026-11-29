@@ -10,6 +10,9 @@ import { StaffSalesPanel } from "@/components/analytics/StaffSalesPanel";
 //   ログインしている本人が、自分のダッシュボードを見ているときだけ出す
 //   数え方は売上分析と同じ（受注＝完了＋仕掛り、商談中・TSは別枠、SPは除外）
 // ============================================================
+// 帯を出す人（営業の数字なので、和田・大山・吉岡だけ）
+const SALES_STRIP_CODES = ["A", "B", "D"]; // A=和田 B=大山 D=吉岡
+
 export function MyPeriodStrip({ staffCode, secretPath }) {
   const [me, setMe] = useState(null);
   const [projects, setProjects] = useState(null);
@@ -23,7 +26,7 @@ export function MyPeriodStrip({ staffCode, secretPath }) {
       .catch(() => setMe(null));
   }, []);
 
-  const isMine = !!me?.code && me.code === staffCode;
+  const isMine = !!me?.code && me.code === staffCode && SALES_STRIP_CODES.includes(me.code);
 
   // 全体の割合を出すため、全員分を読む（本人のときだけ）
   useEffect(() => {
