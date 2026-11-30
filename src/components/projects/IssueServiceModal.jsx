@@ -59,7 +59,7 @@ export const IssueServiceModal = ({ show, onClose, project, onSuccess }) => {
           </button>
         </div>
         <p className="text-xs text-gray-500 mb-4">
-          {label} を在庫ナビにサービス案件（0円・出庫済）として登録します。物理在庫・棚卸しには計上されません。
+          {label} を在庫ナビにサービス案件（0円・出庫済）として登録します。物ではないので、最初からアーカイブに入り、在庫の一覧・棚卸し・出庫数には出ません。
         </p>
 
         {error && (

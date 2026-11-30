@@ -16,6 +16,8 @@ const INVENTORY_SPREADSHEET_ID =
   process.env.INVENTORY_SPREADSHEET_ID ||
   "1-Sv1ci9aQ80d5U42lTa2_eWfDCpsp2HESIOpHkOaxQQ";
 const INVENTORY_SHEET_NAME = "在庫";
+// チケットは物ではないので、発行したら最初からアーカイブに入れる（2026-11-30〜。service.html と同じ）
+const TICKET_SHEET_NAME = "在庫アーカイブ";
 
 // --- JWT を作ってアクセストークンを取得（Sheets用スコープ）---
 async function getSheetsAccessToken(credentials) {
@@ -72,14 +74,18 @@ function base64UrlEncode(str) {
 // --- 既に同じTS番号でサービス発券済みかを確認（二重発券防止）---
 //   在庫シートの K列(出庫接頭辞)・L列(出庫番号) を見て、同じ prefix+number があるか
 async function isAlreadyIssued(accessToken, prefix, number) {
-  const range = `${INVENTORY_SHEET_NAME}!K2:L`;
-  const res = await fetch(
-    `https://sheets.googleapis.com/v4/spreadsheets/${INVENTORY_SPREADSHEET_ID}/values/${encodeURIComponent(range)}`,
-    { headers: { Authorization: `Bearer ${accessToken}` } },
-  );
-  if (!res.ok) return false; // 確認に失敗しても発券自体は止めない
-  const data = await res.json();
-  const rows = data.values || [];
+  // 在庫とアーカイブの両方を見る（チケットはアーカイブに入るため）
+  let rows = [];
+  for (const sheet of [INVENTORY_SHEET_NAME, TICKET_SHEET_NAME]) {
+    const range = `${sheet}!K2:L`;
+    const res = await fetch(
+      `https://sheets.googleapis.com/v4/spreadsheets/${INVENTORY_SPREADSHEET_ID}/values/${encodeURIComponent(range)}`,
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+    );
+    if (!res.ok) continue; // 確認に失敗しても発券自体は止めない
+    const data = await res.json();
+    rows = rows.concat(data.values || []);
+  }
   const numStr = String(number);
   return rows.some(
     (r) =>
@@ -147,7 +153,7 @@ export async function issueServiceToInventory({ prefix, number, content, note })
 
     const appendRes = await fetch(
       `https://sheets.googleapis.com/v4/spreadsheets/${INVENTORY_SPREADSHEET_ID}/values/${encodeURIComponent(
-        `${INVENTORY_SHEET_NAME}!A:Q`,
+        `${TICKET_SHEET_NAME}!A:Q`,
       )}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
       {
         method: "POST",
