@@ -1,5 +1,6 @@
 "use client";
 
+import { compactSerials } from "@/lib/serials";
 import {
   FileText,
   User,
@@ -163,10 +164,10 @@ export function ProjectBasicInfo({ project }) {
             <label className="block text-sm font-medium text-gray-700 mb-1">
               <Hash size={16} className="inline mr-2" />
               シリアル
-              <span className="ml-2 text-xs font-normal text-gray-400">支払ナビで発注を登録すると自動で入ります</span>
+              <span className="ml-2 text-xs font-normal text-gray-400">発注・引き当てから自動で入ります</span>
             </label>
             <p className="text-gray-900 font-mono text-sm">
-              {project.serials?.length ? project.serials.join("　") : <span className="font-sans text-gray-400">まだありません</span>}
+              {project.serials?.length ? compactSerials(project.serials) : <span className="font-sans text-gray-400">まだありません</span>}
             </p>
           </div>
 

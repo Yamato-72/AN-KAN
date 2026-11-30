@@ -1,4 +1,5 @@
 import { useStockSummary, STOCK_STAGES } from "@/lib/stockSummary";
+import { compactSerials } from "@/lib/serials";
 import { formatProjectNumber } from "@/lib/prefixes";
 import {
   FileText,
@@ -206,7 +207,7 @@ export const ProjectCard = ({
             {project.serials?.length > 0 && (
               <div className="flex items-center gap-2 text-sm text-gray-600" title="支払ナビで付いたシリアル">
                 <Hash className="h-4 w-4 text-gray-400 flex-shrink-0" />
-                <span className="truncate font-mono text-[13px]">{project.serials.join("　")}</span>
+                <span className="truncate font-mono text-[13px]">{compactSerials(project.serials)}</span>
               </div>
             )}
             {project.location && (

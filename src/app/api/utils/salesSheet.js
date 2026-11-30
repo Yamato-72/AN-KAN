@@ -200,16 +200,31 @@ export async function getSalesMap() {
 let serialCache = { at: 0, value: null };
 export async function getSerialMap() {
   if (serialCache.value && Date.now() - serialCache.at < 5 * 60 * 1000) return serialCache.value;
-  const [orders] = await readDataRanges(["案件!A2:H"]);
+  // ① 支払ナビの発注（案件シートH列のYS番号）
+  // ② 在庫ナビで引き当て・出庫したもの（在庫＋アーカイブ。出庫先＝この案件。チケットは除く）
+  const [orders, live, archive] = await readDataRanges(["案件!A2:H", "在庫!A2:L", "在庫アーカイブ!A2:L"]);
   const map = {};
-  orders.forEach((r) => {
-    const p1 = String(r[1] || "");
-    const key = normalizeProjectNumber(/^[A-Z]+-\d+$/i.test(p1) ? p1 : `${(p1 || "AD").replace(/-$/, "")}-${r[2] || ""}`);
-    const serial = String(r[7] || "").trim();
+  const add = (key, serial) => {
     if (!key || !serial || serial === "[]") return;
     (map[key] ||= []);
     if (!map[key].includes(serial)) map[key].push(serial);
+  };
+  orders.forEach((r) => {
+    const p1 = String(r[1] || "");
+    const key = normalizeProjectNumber(/^[A-Z]+-\d+$/i.test(p1) ? p1 : `${(p1 || "AD").replace(/-$/, "")}-${r[2] || ""}`);
+    add(key, String(r[7] || "").trim());
   });
+  const addStock = (r, archived) => {
+    const serial = String(r[1] || "").trim();
+    if (!serial || /^SVC-/i.test(serial) || r[2] === "サービス") return;
+    const status = String(r[8] || "");
+    if (!archived && !["引当済", "出庫済", "出庫済み"].includes(status)) return;
+    const sp = String(r[10] || "").trim(), sn = String(r[11] || "").trim();
+    if (!sp || !sn) return;
+    add(normalizeProjectNumber(`${sp}-${sn}`), serial);
+  };
+  live.forEach((r) => addStock(r, false));
+  archive.forEach((r) => addStock(r, true));
   serialCache = { at: Date.now(), value: map };
   return map;
 }
