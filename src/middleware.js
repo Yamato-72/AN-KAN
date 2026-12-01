@@ -20,6 +20,7 @@ const PUBLIC_PATHS = [
   "/api/dashboard/external-summary", // YSダッシュボード→集計
   "/api/health", // 動作確認（どの版が動いているか）
   "/api/translate", // YSナビ→翻訳（中で会社のGoogleアカウントか確かめる）
+  "/api/quality-photo", // 品質ナビ→写真をドライブへ（中で会社のGoogleアカウントか確かめる）
   "/api/watch", // GAS→連携の見張り（問題があるときだけ見張りスペースへ）
   "/favicon",
   "/_next/",

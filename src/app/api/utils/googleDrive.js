@@ -335,7 +335,7 @@ export async function createGoogleDriveFolder(folderName) {
   }
 }
 
-async function getAccessToken(credentials) {
+export async function getAccessToken(credentials) {
   try {
     console.log("Creating JWT token...");
 
