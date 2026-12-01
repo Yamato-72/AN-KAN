@@ -10,12 +10,33 @@
 //   - STEP3の入金：支払ナビに売上が登録されていれば「入金あり」（全額でも前金でも、入れば手配開始）
 //   - ADだけに出す（SP・TS は対象外）。失注・保留中は出さない
 // ============================================================
+// 中身は坂下さんの資料「お問い合わせから納品・製品保証までの流れ」の表から（日付の約束になることは書かない）
 const STEPS = [
-  { key: "リード", n: 1, title: "お問い合わせ・概算見積" },
-  { key: "打ち合わせ中", n: 2, title: "営業引継・最終見積" },
-  { key: "受注済み", n: 3, title: "ご発注・請求・ご入金" },
-  { key: "手配中", n: 4, title: "在庫確保・生産／納品・設置" },
-  { key: "残金請求済", n: 5, title: "製品保証書のご提出" },
+  {
+    key: "リード", n: 1, title: "お問い合わせ・概算見積", short: "お問い合わせ",
+    customer: ["ご希望の製品・台数・設置場所などのご要望をお知らせいただく"],
+    us: ["ヒアリング内容をもとに、概算お見積書を提出する"],
+  },
+  {
+    key: "打ち合わせ中", n: 2, title: "営業引継・最終見積", short: "営業・最終見積",
+    customer: ["詳細仕様のお打ち合わせ", "（必要な場合）現地調査の日程調整・お立ち会い"],
+    us: ["専任の営業担当者へ引き継ぐ", "現地調査が必要な場合は、実施後に最終お見積書を提出する"],
+  },
+  {
+    key: "受注済み", n: 3, title: "ご発注・請求・ご入金", short: "発注・入金",
+    customer: ["最終お見積りを確認のうえ、発注書（ご注文書）をご発行いただく", "お取引条件書類・機器導入ご案内書に署名捺印して返送いただく", "請求書の受領後、お支払い（ご入金）"],
+    us: ["発注書を受領後、請求書を提出する", "ご入金（全額または前金）の確認をもって、在庫の確保・生産を開始する"],
+  },
+  {
+    key: "手配中", n: 4, title: "在庫確保・生産／納品・設置", short: "手配・納品",
+    customer: ["納品日の確定とお受け取り", "設置工事がある場合は、作業スペースの確保"],
+    us: ["製品を納品する（設置作業がある場合は設置・調整まで）", "具体的な日程は、入荷予定日が決まってから営業がお伝えする"],
+  },
+  {
+    key: "残金請求済", n: 5, title: "製品保証書のご提出", short: "保証書",
+    customer: ["製品保証書を大切に保管していただく（故障時は保証書番号が必要）"],
+    us: ["納品完了後、製品保証書を提出する"],
+  },
 ];
 
 const md = (v) => {
@@ -31,40 +52,62 @@ export function CustomerStep({ project }) {
 
   const paid = project.revenue_source === "sheet" && Number(project.revenue) > 0;
 
+  const next = STEPS.find((s) => s.n === step.n + 1);
   return (
-    <section className="mb-6 rounded-xl border border-gray-200 bg-white p-4 sm:p-5" aria-label="お客様向けのステップ">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <div className="min-w-0">
-          <p className="text-[11px] font-bold tracking-wider text-gray-400">お客様向け・イマココ</p>
-          <p className="text-base font-bold text-gray-900">
-            <span className="text-indigo-600">STEP {step.n}</span>
-            <span className="text-gray-300 mx-1.5">/</span>
-            {step.title}
-          </p>
-        </div>
-        {/* 5つの点（今の位置） */}
-        <ol className="flex items-center gap-1.5" aria-label={`5段階中${step.n}段目`}>
-          {STEPS.map((s) => (
-            <li
-              key={s.n}
-              title={`STEP ${s.n} ${s.title}`}
-              className={`h-2 rounded-full transition-all ${
-                s.n < step.n ? "w-5 bg-indigo-300" : s.n === step.n ? "w-9 bg-indigo-600" : "w-5 bg-gray-200"
-              }`}
-            />
-          ))}
-        </ol>
+    <section className="mb-6 rounded-xl border border-gray-200 bg-white p-4 sm:p-5" aria-label="お客様向けの流れ（イマココ）">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+        <p className="text-xs font-bold text-gray-500">
+          お客様向けの流れ<span className="font-normal text-gray-400 ml-2">「今後どうなるの？」と聞かれたら、この段を案内してください</span>
+        </p>
         {step.n === 3 && (
           <span
-            className={`text-xs font-bold px-2.5 py-1 rounded-full ${
-              paid ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"
-            }`}
+            className={`text-xs font-bold px-2.5 py-1 rounded-full ${paid ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}
             title="支払ナビに売上が登録されていれば入金ありとみなします（全額・前金どちらでも）"
           >
-            {paid ? `ご入金あり${md(project.sales_registered_at) ? `（${md(project.sales_registered_at)}）` : ""}` : "ご入金待ち"}
+            {paid ? `ご入金あり${md(project.sales_registered_at) ? `（${md(project.sales_registered_at)}）` : ""}・手配を始められます` : "ご入金待ち"}
           </span>
         )}
       </div>
+
+      {/* 5つのSTEP（名前つき）。今の段を強調 */}
+      <ol className="grid grid-cols-5 gap-1.5" aria-label={`5段階中${step.n}段目`}>
+        {STEPS.map((s) => {
+          const now = s.n === step.n, done = s.n < step.n;
+          return (
+            <li
+              key={s.n}
+              className={`relative rounded-lg px-2 py-2 text-center transition-colors ${
+                now ? "bg-indigo-600 text-white shadow-sm" : done ? "bg-indigo-50 text-indigo-400" : "bg-gray-50 text-gray-400"
+              }`}
+              aria-current={now ? "step" : undefined}
+            >
+              {now && <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-indigo-600 px-1.5 text-[10px] font-bold text-white ring-2 ring-white">イマココ</span>}
+              <span className="block text-[10px] font-bold tracking-wider opacity-80">STEP {s.n}</span>
+              <span className="block text-xs sm:text-sm font-bold leading-tight mt-0.5">
+                <span className="sm:hidden">{s.short}</span>
+                <span className="hidden sm:inline">{s.title}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+
+      {/* 今の段の中身（資料の表と同じ） */}
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="rounded-lg bg-gray-50 px-3 py-2.5">
+          <p className="text-[11px] font-bold text-gray-500 mb-1">お客様にしていただくこと</p>
+          <ul className="text-sm text-gray-800 space-y-0.5 list-disc pl-4">{step.customer.map((t) => <li key={t}>{t}</li>)}</ul>
+        </div>
+        <div className="rounded-lg bg-gray-50 px-3 py-2.5">
+          <p className="text-[11px] font-bold text-gray-500 mb-1">弊社が行うこと</p>
+          <ul className="text-sm text-gray-800 space-y-0.5 list-disc pl-4">{step.us.map((t) => <li key={t}>{t}</li>)}</ul>
+        </div>
+      </div>
+      {next && (
+        <p className="mt-3 text-xs text-gray-500">
+          次は <span className="font-bold text-gray-700">STEP {next.n}「{next.title}」</span> に進みます。
+        </p>
+      )}
     </section>
   );
 }
