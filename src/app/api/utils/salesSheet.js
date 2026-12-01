@@ -179,6 +179,7 @@ export async function getSalesMap() {
     map[key] = {
       amount,
       deliveryDate: dateStr,
+      updatedDate: r[2] || "", // 売上を登録した日（梶原さんが入金を確認して登録する運用）
       // 保証（AD）F〜H・修理の区分（TS）I〜J。支払ナビと同じ列
       warrantyType: r[5] || "",
       warrantyFee: parseFloat(String(r[6] || "").replace(/,/g, "")) || 0,
@@ -252,7 +253,7 @@ export async function overlaySales(projects) {
     const key = normalizeProjectNumber(`${p.prefix || "AD"}-${p.ad_number}`);
     const s = map && map[key];
     const extra = s ? { ts_kind: s.tsKind || null, warranty_type: s.warrantyType || null, warranty_fee: s.warrantyFee || 0, warranty_end: s.warrantyEnd || null } : {};
-    if (s && s.amount > 0) return { ...p, ...extra, revenue: s.amount, revenue_source: "sheet", sales_date: s.deliveryDate || null };
+    if (s && s.amount > 0) return { ...p, ...extra, revenue: s.amount, revenue_source: "sheet", sales_date: s.deliveryDate || null, sales_registered_at: s.updatedDate || null };
     if (s) {
       const has = Number(p.revenue) > 0;
       return { ...p, ...extra, revenue_source: has ? "import" : null, sales_date: null };

@@ -7,6 +7,7 @@ import { NewProjectModal } from "@/components/projects/NewProjectModal";
 import { ProjectLogs } from "@/components/projects/ProjectLogs";
 import { ProjectPayments } from "@/components/projects/ProjectPayments";
 import { ProjectDepositStatus } from "@/components/projects/ProjectDepositStatus";
+import { CustomerStep } from "@/components/projects/CustomerStep";
 import { StockStateFlow } from "@/components/projects/StockState";
 import { ProjectStockLinks } from "@/components/projects/ProjectStockLinks";
 import { ProjectBreadcrumbs } from "@/components/projects/ProjectBreadcrumbs";
@@ -275,6 +276,9 @@ const handleToggleLost = async () => {
 
         {/* 物の状態（在庫ナビ・支払ナビから自動） */}
         <StockStateFlow project={project} />
+
+        {/* お客様向け：今どのステップか（イマココ）と、そのまま伝えられる一言 */}
+        <CustomerStep project={project} />
 
         {/* アクションボタン（上部に配置・スクロール不要でどのタブでも表示） */}
         <div className="mb-6">
