@@ -166,7 +166,7 @@ export async function getSalesMap() {
   const serviceAccountKey = process.env.GOOGLE_SERVICE_ACCOUNT_KEY;
   if (!serviceAccountKey) throw new Error("サービスアカウントが設定されていません");
   const accessToken = await getAccessToken(JSON.parse(serviceAccountKey));
-  const url = `https://sheets.googleapis.com/v4/spreadsheets/${DATA_SPREADSHEET_ID}/values/${encodeURIComponent("販売案件売上!A2:J")}`;
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${DATA_SPREADSHEET_ID}/values/${encodeURIComponent("販売案件売上!A2:L")}`;
   const res = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
   if (!res.ok) throw new Error(`販売案件売上の読み取りに失敗: ${res.status}`);
   const rows = (await res.json()).values || [];
@@ -186,6 +186,9 @@ export async function getSalesMap() {
       warrantyEnd: r[7] || "",
       tsKind: r[8] || "",
       relatedAd: r[9] || "",
+      // 保証書（AD）K 保証の始まりの日（検収日）・L 保証書を送った日
+      warrantyStart: r[10] || "",
+      certIssued: r[11] || "",
     };
   });
   salesMapCache = { at: Date.now(), value: map };
@@ -252,7 +255,7 @@ export async function overlaySales(projects) {
   return projects.map((p) => {
     const key = normalizeProjectNumber(`${p.prefix || "AD"}-${p.ad_number}`);
     const s = map && map[key];
-    const extra = s ? { ts_kind: s.tsKind || null, warranty_type: s.warrantyType || null, warranty_fee: s.warrantyFee || 0, warranty_end: s.warrantyEnd || null } : {};
+    const extra = s ? { ts_kind: s.tsKind || null, warranty_type: s.warrantyType || null, warranty_fee: s.warrantyFee || 0, warranty_end: s.warrantyEnd || null, warranty_start: s.warrantyStart || null, cert_issued: s.certIssued || null } : {};
     if (s && s.amount > 0) return { ...p, ...extra, revenue: s.amount, revenue_source: "sheet", sales_date: s.deliveryDate || null, sales_registered_at: s.updatedDate || null };
     if (s) {
       const has = Number(p.revenue) > 0;

@@ -12,6 +12,7 @@ import {
   Tag, // Add Tag icon for product number
   Hash, // シリアル
   Link2, // 関連元案件のリンク用
+  ShieldCheck,
 } from "lucide-react";
 import { formatDate, formatDateTime } from "@/utils/dateFormatters";
 import { formatProjectNumber } from "@/lib/prefixes";
@@ -171,6 +172,8 @@ export function ProjectBasicInfo({ project }) {
             </p>
           </div>
 
+          <WarrantyInfo project={project} />
+
           <div className="md:col-span-2">
             <label className="block text-sm font-medium text-gray-700 mb-1">
               <MapPin size={16} className="inline mr-2" />
@@ -216,6 +219,51 @@ export function ProjectBasicInfo({ project }) {
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// 保証（ADだけ）。保証書番号＝AD番号。中身は支払ナビの販売案件（保証の種類・終わり日・始まりの日・保証書を送った日）
+//   問い合わせのとき、AD番号で開けば保証の状態が分かるように
+// ============================================================
+function WarrantyInfo({ project }) {
+  const prefix = String(project.prefix || "AD").toUpperCase();
+  if (prefix !== "AD") return null;
+  const no = `AD-${String(project.ad_number ?? "").padStart(4, "0")}`;
+  const d = (v) => {
+    const m = String(v || "").match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  };
+  const fmt = (dt) => (dt ? `${dt.getFullYear()}/${dt.getMonth() + 1}/${dt.getDate()}` : "");
+  const start = d(project.warranty_start);
+  const extended = !!project.warranty_type;
+  let end = d(project.warranty_end);
+  if (!end && start && !extended) {
+    end = new Date(start); end.setFullYear(end.getFullYear() + 1); end.setDate(end.getDate() - 1); // 製品保証は1年
+  }
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const left = end ? Math.round((end - today) / 86400000) : null;
+  const leftText = left === null ? "" : left < 0 ? "保証期間は終わっています" : left < 62 ? `あと${left}日` : `あと約${Math.floor(left / 30)}か月`;
+  return (
+    <div className="md:col-span-2">
+      <label className="block text-sm font-medium text-gray-700 mb-1">
+        <ShieldCheck size={16} className="inline mr-2" />
+        保証
+        <span className="ml-2 text-xs font-normal text-gray-400">保証書番号 {no}・支払ナビの販売案件で入力</span>
+      </label>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
+        <span className="font-semibold text-gray-900">{extended ? project.warranty_type : "製品保証（1年）"}</span>
+        <span className="text-gray-700">
+          {start || end ? `${fmt(start) || "始まり未入力"} 〜 ${fmt(end) || "終わり未入力"}` : <span className="text-gray-400">期間はまだ入っていません</span>}
+        </span>
+        {leftText && (
+          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${left < 0 ? "bg-gray-100 text-gray-500" : left < 62 ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700"}`}>{leftText}</span>
+        )}
+        <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${project.cert_issued ? "bg-sky-50 text-sky-700" : "bg-gray-100 text-gray-500"}`}>
+          {project.cert_issued ? `保証書 送付済み（${fmt(d(project.cert_issued))}）` : "保証書 まだ送っていません"}
+        </span>
       </div>
     </div>
   );
