@@ -93,7 +93,7 @@ export async function sendPassMail({ to, toName, fromName, project, link, remind
   const client = project.client_name || "（顧客未設定）";
   const title = project.project_name || "（案件名未設定）";
   const subject = reminder
-    ? `【未確認のパス・${reminder.days}日目】${fromName}さんから ${number} ${client}`
+    ? `【再通知・${reminder.days}日目】${fromName}さんから ${number} ${client}`
     : `【パス】${fromName}さんから ${number} ${client}`;
   const lead = reminder
     ? `${fromName}さんからパスされた案件を、まだAN-KANで開いていません。\n` +

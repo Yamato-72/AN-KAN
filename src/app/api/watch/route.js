@@ -226,12 +226,12 @@ async function run(request) {
 
   if (dry) return Response.json({ today, issues });
 
-  // まだ開いていないパスの催促メール（開くまで毎朝）
+  // まだ開いていないパスの再通知メール（開くまで毎朝）
   let reminded = 0;
   try {
     reminded = await remindUnreadPasses(sendPassMail);
   } catch (e) {
-    console.error("[watch] パスの催促に失敗:", e.message);
+    console.error("[watch] パスの再通知に失敗:", e.message);
   }
 
   let posted = false;

@@ -66,7 +66,7 @@ export async function markRead(recipientCode, { id, projectId, all } = {}) {
 }
 
 // まだ開いていないパスを、もう一度メールで知らせる（平日の朝、見張りと一緒に呼ばれる）
-//   - パスから3時間以上たっていて、前の催促から20時間以上あいているものが対象
+//   - パスから3時間以上たっていて、前の再通知から20時間以上あいているものが対象
 //   - 開くまで毎朝送る
 export async function remindUnreadPasses(sendMail) {
   await ensureNotificationTable();

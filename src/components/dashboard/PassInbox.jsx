@@ -115,7 +115,7 @@ export function PassInbox({ staffCode, secretPath }) {
                   <span className="text-gray-500">から パスされました</span>
                   <span className="ml-2 text-[11px] text-red-500 tabular-nums">{ago(n.created_at)}</span>
                   {n.remind_count > 0 && (
-                    <span className="ml-2 text-[10px] font-bold text-white bg-red-600 rounded px-1.5 py-0.5">催促{n.remind_count}回目</span>
+                    <span className="ml-2 text-[10px] font-bold text-white bg-red-600 rounded px-1.5 py-0.5">再通知{n.remind_count}回目</span>
                   )}
                 </p>
                 <p className="text-xs text-gray-600 truncate mt-0.5">
