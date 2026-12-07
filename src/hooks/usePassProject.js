@@ -23,7 +23,7 @@ export function usePassProject(projectId) {
         throw new Error(errorData.error || "担当者の変更に失敗しました");
       }
 
-      return true;
+      return await response.json().catch(() => ({}));
     } catch (err) {
       setError(err.message);
       throw err;

@@ -36,6 +36,16 @@ export default function ProjectDetailPage({ params }) {
   const [isDebugMode, setIsDebugMode] = useState(false);
   const [activeTab, setActiveTab] = useState("overview"); // タブ状態を追加
 
+  // この案件の「パスされました」を確認済みにする（開いた＝見た）
+  useEffect(() => {
+    if (!params.id) return;
+    fetch("/api/notifications", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ projectId: Number(params.id) }),
+    }).catch(() => {});
+  }, [params.id]);
+
   // GFIモードとデバッグモードの判定
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -45,8 +55,10 @@ export default function ProjectDetailPage({ params }) {
 
   const handlePassProject = async (newAssignedId) => {
     try {
-      await passProject(newAssignedId);
-      alert("担当者を変更しました");
+      const res = await passProject(newAssignedId);
+      const n = res?.notified || {};
+      const ways = [n.inbox && "AN-KAN", n.mail && "メール", n.chat && "Chat"].filter(Boolean);
+      alert(ways.length ? `担当者を変更しました（${ways.join("・")}で知らせました）` : "担当者を変更しました");
       setShowPassModal(false);
       refetch();
     } catch (err) {

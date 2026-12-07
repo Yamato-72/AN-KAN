@@ -75,3 +75,44 @@ export async function sendOrderAlert(project, actor) {
     return false;
   }
 }
+
+// ============================================================
+// 担当のパス通知（新しい担当者宛）
+//   送信元は受注アラートと同じ（MAIL_FROM_ADDRESS / MAIL_APP_PASSWORD）
+//   宛先は新しい担当者の staff_members.email
+// ============================================================
+export async function sendPassMail({ to, toName, fromName, project, link }) {
+  const from = process.env.MAIL_FROM_ADDRESS;
+  const pass = process.env.MAIL_APP_PASSWORD;
+  if (!from || !pass || !to) {
+    console.warn("[pass-mail] 送信元か宛先が無いため送信をスキップしました");
+    return false;
+  }
+  const name = process.env.MAIL_FROM_NAME || "ANKAN通知";
+  const number = formatProjectNumber(project.prefix, project.ad_number);
+  const client = project.client_name || "（顧客未設定）";
+  const title = project.project_name || "（案件名未設定）";
+  const subject = `【パス】${fromName}さんから ${number} ${client}`;
+  const text =
+    `${toName}さん\n\n` +
+    `${fromName}さんから、案件の担当がパスされました。\n\n` +
+    `案件番号: ${number}\n` +
+    `顧客: ${client}\n` +
+    `案件名: ${title}\n` +
+    `ステータス: ${project.status || "-"}` +
+    (link ? `\n\n案件を開く: ${link}` : "") +
+    `\n\n（このメールはANKANから自動送信されています）`;
+  try {
+    const transporter = nodemailer.createTransport({
+      host: "smtp.gmail.com",
+      port: 465,
+      secure: true,
+      auth: { user: from, pass },
+    });
+    await transporter.sendMail({ from: `"${name}" <${from}>`, to, subject, text });
+    return true;
+  } catch (e) {
+    console.error("[pass-mail] 送信に失敗しました:", e.message);
+    return false;
+  }
+}

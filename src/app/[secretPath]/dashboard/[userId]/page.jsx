@@ -10,6 +10,7 @@ import { MobileSearch } from "@/components/layout/MobileSearch";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { DashboardStats } from "@/components/dashboard/DashboardStats";
 import { MyPeriodStrip } from "@/components/dashboard/MyPeriodStrip";
+import { PassInbox } from "@/components/dashboard/PassInbox";
 import { ProjectGrid } from "@/components/projects/ProjectGrid";
 import { ProjectList } from "@/components/projects/ProjectList";
 import { ViewToggle } from "@/components/projects/ViewToggle";
@@ -146,6 +147,7 @@ export default function DashboardPage({ params }) {
 
         {/* 自分の今期（ログイン中の本人が自分のダッシュボードを見ているときだけ） */}
         <div className="px-4 lg:pl-24">
+          <PassInbox staffCode={staffCode} secretPath={params.secretPath} />
           <MyPeriodStrip staffCode={staffCode} secretPath={params.secretPath} />
         </div>
 
