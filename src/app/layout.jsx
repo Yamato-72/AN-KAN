@@ -4,6 +4,7 @@ import "./globals.css"; // ← これ追加
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
+import { PassNag } from "@/components/PassNag";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -33,6 +34,7 @@ export default function RootLayout({ children }) {
       <body>
         <QueryClientProvider client={queryClient}>
           {children}
+          <PassNag />
           <Toaster
             position="top-right"
             toastOptions={{

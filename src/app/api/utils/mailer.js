@@ -81,7 +81,7 @@ export async function sendOrderAlert(project, actor) {
 //   送信元は受注アラートと同じ（MAIL_FROM_ADDRESS / MAIL_APP_PASSWORD）
 //   宛先は新しい担当者の staff_members.email
 // ============================================================
-export async function sendPassMail({ to, toName, fromName, project, link }) {
+export async function sendPassMail({ to, toName, fromName, project, link, reminder }) {
   const from = process.env.MAIL_FROM_ADDRESS;
   const pass = process.env.MAIL_APP_PASSWORD;
   if (!from || !pass || !to) {
@@ -92,10 +92,17 @@ export async function sendPassMail({ to, toName, fromName, project, link }) {
   const number = formatProjectNumber(project.prefix, project.ad_number);
   const client = project.client_name || "（顧客未設定）";
   const title = project.project_name || "（案件名未設定）";
-  const subject = `【パス】${fromName}さんから ${number} ${client}`;
+  const subject = reminder
+    ? `【未確認のパス・${reminder.days}日目】${fromName}さんから ${number} ${client}`
+    : `【パス】${fromName}さんから ${number} ${client}`;
+  const lead = reminder
+    ? `${fromName}さんからパスされた案件を、まだAN-KANで開いていません。\n` +
+      `中身を確認してください（このお知らせは、開くまで毎朝届きます）。\n\n`
+    : `${fromName}さんから、案件の担当がパスされました。\n` +
+      `中身はAN-KANで確認してください。\n\n`;
   const text =
     `${toName}さん\n\n` +
-    `${fromName}さんから、案件の担当がパスされました。\n\n` +
+    lead +
     `案件番号: ${number}\n` +
     `顧客: ${client}\n` +
     `案件名: ${title}\n` +

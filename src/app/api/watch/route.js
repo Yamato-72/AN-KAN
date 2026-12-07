@@ -3,6 +3,8 @@ import { findSpaceByName, postCardToSpace } from "@/app/api/utils/googleChat";
 import { getSalesMap, normalizeProjectNumber, readDataRanges } from "@/app/api/utils/salesSheet";
 import { getSessionFromRequest } from "@/lib/authz";
 import { loadStock, summaryMap } from "@/app/api/utils/stockState";
+import { remindUnreadPasses } from "@/app/api/utils/notifications";
+import { sendPassMail } from "@/app/api/utils/mailer";
 
 // ============================================================
 // 連携の見張り（平日の朝にGASが呼ぶ）
@@ -224,13 +226,21 @@ async function run(request) {
 
   if (dry) return Response.json({ today, issues });
 
+  // まだ開いていないパスの催促メール（開くまで毎朝）
+  let reminded = 0;
+  try {
+    reminded = await remindUnreadPasses(sendPassMail);
+  } catch (e) {
+    console.error("[watch] パスの催促に失敗:", e.message);
+  }
+
   let posted = false;
   if (issues.length) {
     const space = await findSpaceByName(SPACE_NAME);
-    if (!space) return Response.json({ ok: false, reason: `「${SPACE_NAME}」スペースが見つかりません（AN-KANアプリを追加してください）`, count: issues.length }, { status: 200 });
+    if (!space) return Response.json({ ok: false, reason: `「${SPACE_NAME}」スペースが見つかりません（AN-KANアプリを追加してください）`, count: issues.length, reminded }, { status: 200 });
     const summary = `連携の見張り ${today}：` + issues.map((it) => `${it.title}${it.count ? ` ${it.count}件` : ""}`).join("／");
     await postCardToSpace(space.name, summary, buildCard(today, issues));
     posted = true;
   }
-  return Response.json({ ok: true, issues: issues.length, posted });
+  return Response.json({ ok: true, issues: issues.length, posted, reminded });
 }
