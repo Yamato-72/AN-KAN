@@ -57,7 +57,7 @@ export default function ProjectDetailPage({ params }) {
     try {
       const res = await passProject(newAssignedId);
       const n = res?.notified || {};
-      const ways = [n.inbox && "AN-KAN", n.mail && "メール", n.chat && "Chat"].filter(Boolean);
+      const ways = [n.inbox && "AN-KAN", n.mail && "メール"].filter(Boolean);
       alert(ways.length ? `担当者を変更しました（${ways.join("・")}で知らせました）` : "担当者を変更しました");
       setShowPassModal(false);
       refetch();

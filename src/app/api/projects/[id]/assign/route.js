@@ -2,7 +2,6 @@ import sql from "@/app/api/utils/sql";
 import { requireEditPermission, getSessionFromRequest } from "@/lib/authz";
 import { addNotification } from "@/app/api/utils/notifications";
 import { sendPassMail } from "@/app/api/utils/mailer";
-import { findProjectSpace, postToSpace } from "@/app/api/utils/googleChat";
 import { formatProjectNumber } from "@/lib/prefixes";
 
 export async function POST(request, { params }) {
@@ -70,7 +69,8 @@ export async function POST(request, { params }) {
       )
     `;
 
-    // ── 新しい担当者に知らせる（AN-KANのお知らせ・メール・Chat） ──
+    // ── 新しい担当者に知らせる（AN-KANのお知らせ・メール） ──
+    //   Chatには出さない（パスは案件化の前の段階。中身はAN-KANで確認してもらう）
     //   知らせに失敗しても、担当の変更そのものは成功のまま返す
     const notified = await notifyPass({
       request,
@@ -92,7 +92,7 @@ export async function POST(request, { params }) {
 
 // パスの知らせを出す
 async function notifyPass({ request, project, newAssignee, oldAssigneeCode, oldAssigneeName }) {
-  const out = { inbox: false, mail: false, chat: false };
+  const out = { inbox: false, mail: false };
   // 渡した人：ログイン中の本人。分からなければ元の担当者
   let fromCode = oldAssigneeCode;
   let fromName = oldAssigneeName;
@@ -137,17 +137,5 @@ async function notifyPass({ request, project, newAssignee, oldAssigneeCode, oldA
     link,
   });
 
-  try {
-    const { space } = await findProjectSpace(project.prefix || "AD", project.ad_number);
-    if (space) {
-      await postToSpace(
-        space.name,
-        `🔁 ${number} の担当が ${fromName}さん → ${newAssignee.name}さん にパスされました${link ? `\n${link}` : ""}`,
-      );
-      out.chat = true;
-    }
-  } catch (e) {
-    console.error("[pass] Chatへの投稿に失敗:", e.message);
-  }
   return out;
 }
