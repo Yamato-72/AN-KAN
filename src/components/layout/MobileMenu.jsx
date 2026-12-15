@@ -10,6 +10,7 @@ import {
   Package,
   CheckSquare,
   BookOpen,
+  TrendingUp,
 } from "lucide-react";
 
 // ほかのナビ（YSナビのキーと同じ色・同じ順番：業務の流れ）
@@ -66,6 +67,17 @@ export const MobileMenu = ({ show, onClose }) => {
           >
             <Building className="h-5 w-5" />
             <span>プロジェクト</span>
+          </button>
+          <button
+            onClick={() =>
+              handleNavigation(
+                "/x7k9m3n8q2v5w1z4p6j9r8y3e2u7i5o1a9s8d6f3g7h2j4k8l3m9n6q2w5e8r1t7y4u2i9o6p3/analytics",
+              )
+            }
+            className="w-full flex items-center gap-3 p-3 rounded-lg text-gray-600 hover:bg-gray-50"
+          >
+            <TrendingUp className="h-5 w-5" />
+            <span>売上分析</span>
           </button>
           <button
             onClick={() =>
