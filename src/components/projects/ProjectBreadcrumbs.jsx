@@ -6,7 +6,7 @@ export function ProjectBreadcrumbs({ projectName }) {
   const { currentUser } = useCurrentUser();
 
   return (
-    <nav className="px-4 lg:pl-24 pt-4 lg:pt-6 text-xs text-gray-400 space-x-2">
+    <nav className="hidden sm:block px-4 lg:pl-24 pt-4 lg:pt-6 text-xs text-gray-400 space-x-2">
       <a
         href={createSecretUrl(
           currentUser?.code ? `/dashboard/${currentUser.code}` : "/all-project",

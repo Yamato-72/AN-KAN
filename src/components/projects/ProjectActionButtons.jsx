@@ -29,8 +29,8 @@ export function ProjectActionButtons({
   };
 
   return (
-    <div className="mt-6 bg-white rounded-lg shadow">
-      <div className="px-6 py-4">
+    <div className="mt-2">
+      <div>
         <div className="flex justify-end">
           {/* 「操作」トグルボタン */}
           <button
@@ -49,7 +49,7 @@ export function ProjectActionButtons({
 
         {/* 開いたときだけ、4つのボタンを表示 */}
         {open && (
-          <div className="mt-3 flex flex-col space-y-3 sm:flex-row sm:space-y-0 sm:space-x-3 sm:justify-end flex-wrap gap-2">
+          <div className="mt-3 bg-white rounded-lg shadow p-3 sm:p-4 flex flex-col gap-2 sm:flex-row sm:justify-end flex-wrap">
             {/* 編集ボタン */}
             <button
               onClick={run(onEdit)}

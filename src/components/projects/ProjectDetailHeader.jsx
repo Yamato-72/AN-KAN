@@ -44,80 +44,91 @@ export function ProjectDetailHeader({ project, onBack, onUpdated }) {
 
   return (
     <div className="bg-white rounded-lg shadow mb-6">
-      <div className="px-6 py-4 border-b border-gray-200">
-        <div className="flex items-center space-x-4">
+      <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200">
+        {/* 1段目：戻る・案件番号・ステータス */}
+        <div className="flex items-center gap-2 sm:gap-3">
           <button
             onClick={onBack}
-            className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 transition-colors"
+            className="flex items-center gap-1.5 -ml-1 p-1 text-gray-600 hover:text-gray-900 transition-colors shrink-0"
+            aria-label="戻る"
           >
             <ArrowLeft size={20} />
-            <span>戻る</span>
+            <span className="hidden sm:inline">戻る</span>
           </button>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-3 mb-1">
-              <h1 className="text-xl lg:text-2xl font-bold text-gray-900 truncate">
-                {project.project_name || `プロジェクト ${project.id}`}
-              </h1>
-              {/* Google Drive Link */}
-              {project.drive_folder_link ? (
-                <span className="inline-flex items-center gap-1">
-                  <a
-                    href={project.drive_folder_link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 hover:text-blue-800 border border-blue-200 rounded-lg text-sm font-medium transition-colors"
-                    title="Google Driveフォルダを開く"
-                  >
-                    <ExternalLink size={14} />
-                    Drive
-                  </a>
-                  <button
-                    onClick={openDriveModal}
-                    className="p-1 text-gray-300 hover:text-blue-600"
-                    title="Driveリンクを変更・解除"
-                  >
-                    <Pencil size={12} />
-                  </button>
-                </span>
-              ) : (
-                <button
-                  onClick={openDriveModal}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-dashed border-gray-300 text-gray-400 hover:text-blue-600 hover:border-blue-300 rounded-lg text-xs transition-colors"
-                  title="既存のDriveフォルダのURLを紐付ける（フォルダは作成されません）"
-                >
-                  + Drive
-                </button>
-              )}
-            </div>
-            <div className="flex items-center gap-2">
-              <p className="text-sm text-gray-600">
-                {formatProjectNumber(project.prefix, project.ad_number || project.id)}
-              </p>
-              <button
-                onClick={() => setShowNumberModal(true)}
-                className="inline-flex items-center gap-1 px-2 py-0.5 text-xs text-gray-500 hover:text-blue-700 hover:bg-blue-50 border border-gray-200 rounded transition-colors"
-                title="案件番号を変更（AD→TSなど）"
-              >
-                <Pencil size={12} />
-                変更
-              </button>
-              {(project.prefix || "AD") === "TS" && (
-                <button
-                  onClick={() => setShowIssueModal(true)}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 text-xs text-emerald-700 hover:text-white hover:bg-emerald-600 border border-emerald-200 rounded transition-colors"
-                  title="在庫ナビへサービス発券"
-                >
-                  <PackagePlus size={12} />
-                  在庫ナビへ発券
-                </button>
-              )}
-            </div>
-          </div>
+          <p className="text-sm font-semibold text-gray-700 tabular-nums shrink-0">
+            {formatProjectNumber(project.prefix, project.ad_number || project.id)}
+          </p>
+          <button
+            onClick={() => setShowNumberModal(true)}
+            className="inline-flex items-center gap-1 px-2 py-0.5 text-xs text-gray-500 hover:text-blue-700 hover:bg-blue-50 border border-gray-200 rounded transition-colors shrink-0"
+            title="案件番号を変更（AD→TSなど）"
+          >
+            <Pencil size={12} />
+            変更
+          </button>
+          {(project.prefix || "AD") === "TS" && (
+            <button
+              onClick={() => setShowIssueModal(true)}
+              className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-xs text-emerald-700 hover:text-white hover:bg-emerald-600 border border-emerald-200 rounded transition-colors"
+              title="在庫ナビへサービス発券"
+            >
+              <PackagePlus size={12} />
+              在庫ナビへ発券
+            </button>
+          )}
           <span
-            className={`px-3 py-1 rounded-full text-sm font-medium border ${getStatusColor(project.status)}`}
+            className={`ml-auto px-3 py-1 rounded-full text-xs sm:text-sm font-medium border whitespace-nowrap shrink-0 ${getStatusColor(project.status)}`}
           >
             {project.status}
           </span>
+        </div>
+
+        {/* 2段目：案件名（スマホでは折り返して全部見せる）・Drive */}
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <h1 className="min-w-0 flex-1 basis-full sm:basis-auto text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 leading-snug break-words sm:truncate">
+            {project.project_name || `プロジェクト ${project.id}`}
+          </h1>
+          <div className="flex items-center gap-2">
+            {project.drive_folder_link ? (
+              <span className="inline-flex items-center gap-1">
+                <a
+                  href={project.drive_folder_link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 hover:text-blue-800 border border-blue-200 rounded-lg text-sm font-medium transition-colors"
+                  title="Google Driveフォルダを開く"
+                >
+                  <ExternalLink size={14} />
+                  Drive
+                </a>
+                <button
+                  onClick={openDriveModal}
+                  className="p-1.5 text-gray-300 hover:text-blue-600"
+                  title="Driveリンクを変更・解除"
+                  aria-label="Driveリンクを変更・解除"
+                >
+                  <Pencil size={14} />
+                </button>
+              </span>
+            ) : (
+              <button
+                onClick={openDriveModal}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-dashed border-gray-300 text-gray-400 hover:text-blue-600 hover:border-blue-300 rounded-lg text-xs transition-colors"
+                title="既存のDriveフォルダのURLを紐付ける（フォルダは作成されません）"
+              >
+                + Drive
+              </button>
+            )}
+            {(project.prefix || "AD") === "TS" && (
+              <button
+                onClick={() => setShowIssueModal(true)}
+                className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 text-xs text-emerald-700 border border-emerald-200 rounded-lg"
+              >
+                <PackagePlus size={12} />
+                在庫ナビへ発券
+              </button>
+            )}
+          </div>
         </div>
       </div>
 

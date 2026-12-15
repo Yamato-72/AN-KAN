@@ -172,7 +172,7 @@ export const ProjectLogs = ({ projectId }) => {
   if (loading) {
     return (
       <div className="bg-white rounded-lg shadow">
-        <div className="px-6 py-4 border-b border-gray-200">
+        <div className="px-4 sm:px-6 py-4 border-b border-gray-200">
           <h2 className="text-lg font-semibold text-gray-900">メモ</h2>
         </div>
         <div className="px-6 py-8 text-center text-gray-500">読み込み中...</div>
@@ -183,7 +183,7 @@ export const ProjectLogs = ({ projectId }) => {
   return (
     <>
       <div className="bg-white rounded-lg shadow">
-        <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+        <div className="px-4 sm:px-6 py-4 border-b border-gray-200 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-gray-900">メモ</h2>
           <button
             onClick={() => setShowAddModal(true)}
@@ -205,41 +205,41 @@ export const ProjectLogs = ({ projectId }) => {
             <p className="text-sm mt-2">打ち合わせ内容や作業メモを残しましょう</p>
           </div>
         ) : (
-          <div className="px-6 py-4 space-y-4">
+          <div className="px-3 sm:px-6 py-4 space-y-4">
             {logs.map((log) => (
               <div
                 key={log.id}
-                className="border border-gray-200 rounded-lg p-4 hover:border-blue-300 transition-colors"
+                className="border border-gray-200 rounded-lg p-3 sm:p-4 hover:border-blue-300 transition-colors"
               >
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex-1 min-w-0">
                     <h3 className="text-base font-medium text-gray-900 mb-1 break-words">
                       {log.title}
                     </h3>
-                    <div className="flex items-center space-x-4 text-xs text-gray-500">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
                       <div className="flex items-center space-x-1">
                         <Calendar size={12} />
-                        <span>{formatDate(log.log_date)}</span>
+                        <span className="whitespace-nowrap">{formatDate(log.log_date)}</span>
                       </div>
                       {log.created_by && (
                         <div className="flex items-center space-x-1">
                           <User size={12} />
-                          <span>{log.created_by}</span>
+                          <span className="whitespace-nowrap">{log.created_by}</span>
                         </div>
                       )}
                       <div className="flex items-center space-x-1">
                         <FileText size={12} />
-                        <span>作成: {formatDateTime(log.created_at)}</span>
+                        <span className="whitespace-nowrap">作成: {formatDateTime(log.created_at)}</span>
                       </div>
                       {log.updated_at !== log.created_at && (
                         <div className="flex items-center space-x-1">
                           <Edit size={12} />
-                          <span>更新: {formatDateTime(log.updated_at)}</span>
+                          <span className="whitespace-nowrap">更新: {formatDateTime(log.updated_at)}</span>
                         </div>
                       )}
                     </div>
                   </div>
-                  <div className="flex items-center space-x-2 ml-4">
+                  <div className="flex items-center space-x-1 sm:space-x-2 ml-2 sm:ml-4 shrink-0">
                     <button
                       onClick={() => handleEdit(log)}
                       className="p-1.5 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded transition-colors"
@@ -269,7 +269,7 @@ export const ProjectLogs = ({ projectId }) => {
       {showAddModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+            <div className="px-4 sm:px-6 py-4 border-b border-gray-200 flex items-center justify-between">
               <h3 className="text-lg font-semibold text-gray-900">
                 {editingLog ? "ログ編集" : "ログ追加"}
               </h3>
@@ -281,7 +281,7 @@ export const ProjectLogs = ({ projectId }) => {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="px-6 py-4 space-y-4">
+            <form onSubmit={handleSubmit} className="px-4 sm:px-6 py-4 space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   タイトル <span className="text-red-500">*</span>
