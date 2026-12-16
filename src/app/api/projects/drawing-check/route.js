@@ -1,3 +1,4 @@
+import { beat } from "@/app/api/utils/heartbeat";
 import sql from "@/app/api/utils/sql";
 import { autoAdvanceToArranging, autoAdvanceSp } from "@/app/api/utils/autoArrange";
 import { findProjectSpace, postToSpace, getServiceToken } from "@/app/api/utils/googleChat";
@@ -99,8 +100,7 @@ async function run(request) {
   try {
     // 見張り用：GASから呼ばれた時刻を残す（/api/watch が「止まっていないか」を見る）
     if (!dry) {
-      await sql`CREATE TABLE IF NOT EXISTS watch_heartbeat (name TEXT PRIMARY KEY, at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
-      await sql`INSERT INTO watch_heartbeat (name, at) VALUES ('drawing-check', NOW()) ON CONFLICT (name) DO UPDATE SET at = NOW()`;
+      await beat("drawing-check");
     }
     // 0) ついでに：受注済み → 手配中 の自動切り替え（支払い済み・引当あり）
     let arranged = [];

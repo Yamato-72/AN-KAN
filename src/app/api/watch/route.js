@@ -5,6 +5,7 @@ import { getSessionFromRequest } from "@/lib/authz";
 import { loadStock, summaryMap } from "@/app/api/utils/stockState";
 import { remindUnreadPasses } from "@/app/api/utils/notifications";
 import { sendPassMail } from "@/app/api/utils/mailer";
+import { beat, status as hbStatus } from "@/app/api/utils/heartbeat";
 
 // ============================================================
 // 連携の見張り（平日の朝にGASが呼ぶ）
@@ -75,10 +76,6 @@ function ymdJST(d = new Date()) {
 function toYmd(v) {
   const m = String(v || "").trim().match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
   return m ? `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}` : "";
-}
-
-async function ensureHeartbeatTable() {
-  await sql`CREATE TABLE IF NOT EXISTS watch_heartbeat (name TEXT PRIMARY KEY, at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
 }
 
 export async function GET(request) {
@@ -208,23 +205,20 @@ async function run(request) {
     errors.push(`ステータスと物の状態の照合ができませんでした（${e.message}）`);
   }
 
-  // 3. 図面・PL/CI通知のGASが動いているか（最後に呼ばれてから3時間以上空いていたら知らせる）
+  // 3. 裏方（GASの自動処理）が止まっていないか。詳しい状態は YSナビ の「裏方」にも出る
   try {
-    await ensureHeartbeatTable();
-    const hb = await sql`SELECT at FROM watch_heartbeat WHERE name = 'drawing-check'`;
-    if (!hb.length) {
-      issues.push({ title: "図面・PL/CI通知のGAS", count: 0, items: [], more: 0, note: "まだ一度も呼ばれた記録がありません" });
-    } else {
-      const hours = (Date.now() - new Date(hb[0].at).getTime()) / 3600_000;
-      if (hours > 3) issues.push({ title: "図面・PL/CI通知のGAS", count: 0, items: [], more: 0, note: `${Math.floor(hours)}時間動いていません（10分おきのはずです）` });
+    const jobs = (await hbStatus()).filter((j) => j.name !== "watch" && (j.state === "stopped" || j.state === "error"));
+    for (const j of jobs) {
+      issues.push({ title: `裏方：${j.label}`, count: 0, items: [], more: 0, note: `${j.reason}（${j.where}）` });
     }
   } catch (e) {
-    errors.push(`GASの動作記録を確認できませんでした（${e.message}）`);
+    errors.push(`裏方の動作記録を確認できませんでした（${e.message}）`);
   }
 
   if (errors.length) issues.push({ title: "見張りの途中で読めなかったもの", count: 0, items: [], more: 0, note: errors.join("<br>") });
 
   if (dry) return Response.json({ today, issues });
+  try { await beat("watch"); } catch (e) { console.error("heartbeat watch:", e); }
 
   // まだ開いていないパスの再通知メール（開くまで毎朝）
   let reminded = 0;

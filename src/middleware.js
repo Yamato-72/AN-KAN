@@ -22,6 +22,8 @@ const PUBLIC_PATHS = [
   "/api/translate", // YSナビ→翻訳（中で会社のGoogleアカウントか確かめる）
   "/api/quality-photo", // 品質ナビ→写真をドライブへ（中で会社のGoogleアカウントか確かめる）
   "/api/watch", // GAS→連携の見張り（問題があるときだけ見張りスペースへ）
+  "/api/staff/directory", // ナビ各種→担当者名簿（中で会社のGoogleアカウントか確かめる）
+  "/api/heartbeat", // GAS→裏方の生存報告（合言葉つき）
   "/favicon",
   "/_next/",
 ];

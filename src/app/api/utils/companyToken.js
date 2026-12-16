@@ -12,7 +12,15 @@ export async function companyEmailFromRequest(request) {
   const r = await fetch(`https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(token)}`);
   if (!r.ok) return null;
   const info = await r.json();
-  const email = String(info.email || "").toLowerCase();
+  let email = String(info.email || "").toLowerCase();
+  // ナビのログインは「メールアドレス」の権限を求めていないので、tokeninfo にメールが無いことがある。
+  // そのときはドライブの「自分の情報」からメールを読む（drive.readonly の権限で読める）
+  if (!email) {
+    const d = await fetch("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (d.ok) email = String((await d.json())?.user?.emailAddress || "").toLowerCase();
+  }
   const ok = info.email_verified !== "false" && email.endsWith(COMPANY_DOMAIN);
   if (ok) seen.set(token, { email, until: Date.now() + 5 * 60000 });
   return ok ? email : null;
