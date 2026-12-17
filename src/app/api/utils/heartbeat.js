@@ -10,7 +10,7 @@ import sql from "@/app/api/utils/sql";
 
 // 見張る処理の一覧。every … 何分おき ／ at … 毎日その時（日本時間）／ weekdays … 平日だけ
 export const JOBS = {
-  "drawing-check": { label: "図面・PL/CIの通知", every: 10, where: "GAS「ankan-drawing-ping」" },
+  "drawing-check": { label: "図面・PL/CIの通知", every: 120, where: "GAS「ankan-drawing-ping」" },
   watch: { label: "連携の見張り・パスの再通知", at: 8, weekdays: true, where: "GAS「ankan-drawing-ping」" },
   "quality-notify": { label: "倉庫の毎朝のお知らせ", at: 8, weekdays: true, where: "GAS「quality-notify」" },
   "auto-join": { label: "案件スペースへのAN-KAN参加", at: 7, where: "GAS「ankan-auto-join」" },

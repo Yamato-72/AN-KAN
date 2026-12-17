@@ -6,7 +6,7 @@ import { formatProjectNumber } from "@/lib/prefixes";
 
 // ============================================================
 // 案件フォルダに図面・PL/CI が入ったら、案件の Google Chat スペースへ知らせる窓口
-//   - GAS（時間主導トリガー）が10分おきに GET / POST で呼ぶ。だれが何回呼んでも同じ結果になる
+//   - GAS（時間主導トリガー）が2時間おきに GET / POST で呼ぶ。だれが何回呼んでも同じ結果になる
 //   - サービスアカウントで Drive を検索し、直近3日に追加・変更されたファイルのうち
 //     名前で種類を見分ける（KINDS）：図面 / drawing、PL / CI / packing list / commercial invoice
 //   - そのファイルが、AN-KAN が作った案件フォルダ（projects.drive_folder_id）の中
