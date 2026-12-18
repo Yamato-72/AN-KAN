@@ -15,6 +15,8 @@ export const JOBS = {
   "quality-notify": { label: "倉庫の毎朝のお知らせ", at: 8, weekdays: true, where: "GAS「quality-notify」" },
   "auto-join": { label: "案件スペースへのAN-KAN参加", at: 7, where: "GAS「ankan-auto-join」" },
   backup: { label: "調達データの毎晩バックアップ", at: 2, where: "GAS「backup」" },
+  // 受注時にChatスペースを作るための「和田さんの代わりに作る許可」。平日の朝の見張りで使えるか確かめる
+  "chat-delegate": { label: "スペース自動作成の許可", at: 8, weekdays: true, where: "AN-KAN「スペース作成の設定」画面（/chat-setup）で許可し直す" },
 };
 
 let ensured = false;

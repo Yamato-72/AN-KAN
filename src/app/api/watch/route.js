@@ -6,6 +6,7 @@ import { loadStock, summaryMap } from "@/app/api/utils/stockState";
 import { remindUnreadPasses } from "@/app/api/utils/notifications";
 import { sendPassMail } from "@/app/api/utils/mailer";
 import { beat, status as hbStatus } from "@/app/api/utils/heartbeat";
+import { getDelegateToken, clearDelegateToken } from "@/app/api/utils/chatDelegate";
 
 // ============================================================
 // 連携の見張り（平日の朝にGASが呼ぶ）
@@ -203,6 +204,18 @@ async function run(request) {
     }
   } catch (e) {
     errors.push(`ステータスと物の状態の照合ができませんでした（${e.message}）`);
+  }
+
+  // 2.5 スペース自動作成の許可がまだ使えるか（切れると受注してもスペースが作られない。2026-12 に実際に起きた）
+  if (!dry) {
+    try {
+      clearDelegateToken();
+      const t = await getDelegateToken();
+      if (t) await beat("chat-delegate", true);
+      else await beat("chat-delegate", false, "許可が設定されていません");
+    } catch (e) {
+      try { await beat("chat-delegate", false, e.message); } catch {}
+    }
   }
 
   // 3. 裏方（GASの自動処理）が止まっていないか。詳しい状態は YSナビ の「裏方」にも出る

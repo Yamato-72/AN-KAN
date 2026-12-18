@@ -2,6 +2,7 @@ import { addPendingOrder } from "@/app/api/utils/salesSheet";
 import sql from "@/app/api/utils/sql";
 import { requireEditPermission, getSessionFromRequest } from "@/lib/authz";
 import { ensureProjectSpace } from "@/app/api/utils/googleChat";
+import { beat } from "@/app/api/utils/heartbeat";
 
 // ステータスの順序（画面の進捗バー STATUS_STEPS と完全一致させる）
 //   ここに「リード」が無いと、進捗バーの番号とサーバの番号が1つズレて、
@@ -323,6 +324,7 @@ export async function PUT(request, { params }) {
     if (newStatus === "受注済み") {
       try {
         const r = await ensureProjectSpace(updatedProject[0]);
+        if (r.created) { try { await beat("chat-delegate", true); } catch {} }
         if (r.created) {
           await sql`
             INSERT INTO project_activities (project_id, activity_type, description)
@@ -331,6 +333,8 @@ export async function PUT(request, { params }) {
         }
       } catch (e) {
         console.error("Chatスペースの自動作成に失敗:", e.message);
+        // 許可切れなら YSナビ の「裏方」をすぐ赤くする
+        if (/代行の許可/.test(String(e.message))) { try { await beat("chat-delegate", false, e.message); } catch {} }
         // 失敗したことを案件のログに残す（気づけるように）
         try {
           await sql`
